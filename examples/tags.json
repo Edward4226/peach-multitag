@@ -1,0 +1,52 @@
+[
+  {
+    "tag_id": "activity",
+    "label": "活动",
+    "facet": "action",
+    "aliases": []
+  },
+  {
+    "tag_id": "cycling",
+    "label": "骑行",
+    "facet": "action",
+    "aliases": [
+      "骑车",
+      "bike"
+    ],
+    "parent": "activity"
+  },
+  {
+    "tag_id": "street",
+    "label": "街道",
+    "facet": "place",
+    "aliases": []
+  },
+  {
+    "tag_id": "park",
+    "label": "公园",
+    "facet": "place",
+    "aliases": []
+  },
+  {
+    "tag_id": "glasses",
+    "label": "眼镜",
+    "facet": "item",
+    "aliases": [
+      "eyewear"
+    ]
+  },
+  {
+    "tag_id": "sunny",
+    "label": "晴天",
+    "facet": "weather",
+    "aliases": [],
+    "exclusive": "sky"
+  },
+  {
+    "tag_id": "rainy",
+    "label": "雨天",
+    "facet": "weather",
+    "aliases": [],
+    "exclusive": "sky"
+  }
+]

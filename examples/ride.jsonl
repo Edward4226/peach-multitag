@@ -1,0 +1,5 @@
+{"schema_version":1,"asset_id":"ride-01","tag_id":"cycling","label":"骑行","facet":"action","start_ms":0,"end_ms":60000,"source":"rule","status":"accepted","batch_id":"ride-sample"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"street","label":"街道","facet":"place","start_ms":0,"end_ms":26000,"source":"ai","status":"accepted","batch_id":"ride-sample"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"park","label":"公园","facet":"place","start_ms":30000,"end_ms":60000,"source":"ai","status":"accepted","batch_id":"ride-sample"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"glasses","label":"眼镜","facet":"item","start_ms":12000,"end_ms":42000,"source":"ai","status":"accepted","batch_id":"ride-sample"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"sunny","label":"晴天","facet":"weather","start_ms":null,"end_ms":null,"source":"ai","status":"suggested","batch_id":"ride-sample"}

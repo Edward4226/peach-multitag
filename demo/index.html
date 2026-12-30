@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Peach · 多标签与片段定位 ｜ 非官方离线原型</title>
+<style>
+:root{
+  --ink:#232b2a; --muted:#596564; --edge:#dcdfd9; --accent:#aa3e21; --soft:#ffede3;
+  --teal:#135e53; --paper:#f6f6f1; --mint:#d1ede0; --line:#d65731;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.04em;line-height:1.28}
+h1 em{color:var(--accent);font-style:normal}
+h2{font-size:18px}h3{font-size:15px}
+small,.note,footer{font-size:13px;color:var(--muted)}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer;background:white;border:1px solid var(--edge);border-radius:9px;padding:6px 11px;font-weight:550}
+button:hover:enabled,select:hover{border-color:#748883;box-shadow:0 2px 5px #19332d13}
+button:active:enabled{transform:translateY(1px)}
+:focus-visible{outline:3px solid #135fa4;outline-offset:2px}
+button:disabled{opacity:.53;cursor:default}
+[hidden]{display:none!important}
+.wrap{width:min(1180px,94%);margin:auto}
+.row,.between,.brand,.btn,.pills,.tag,.clip,.trackname,.chip{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.pills{flex-wrap:wrap;gap:7px}
+header{background:#fffefa;border-bottom:1px solid var(--edge)}
+header>.wrap{min-height:65px}
+.brand{font-weight:750;font-size:23px;letter-spacing:-1px}
+.brand span{font-size:15px;font-weight:550;letter-spacing:0;margin-left:9px;border-left:1px solid var(--edge);padding-left:16px}
+.icon{width:17px;height:17px;flex:none;vertical-align:middle}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#32866c;margin:0 6px 2px 0}
+#reset{margin-left:12px}
+.intro{padding:26px 0 23px}
+.intro p{margin-top:6px;color:var(--muted);font-size:15px}
+main{display:grid;grid-template-columns:335px minmax(0,1fr);align-items:start;gap:22px}
+.panel{background:white;border:1px solid var(--edge);border-radius:18px;box-shadow:0 3px 8px #213e3105;min-width:0}
+aside{padding:19px 20px}
+.link{background:none;border:none;padding:4px 3px;color:var(--teal);font-size:13px}
+.group{margin-top:15px}
+.label{font-weight:600;font-size:13px}
+.seg{display:flex;gap:4px;border-radius:10px;background:#f1f2ee;padding:4px}
+.seg button{flex:1;background:none;color:var(--muted);border:0;padding:5px;border-radius:7px;font-size:13px}
+.seg button[aria-pressed=true]{background:#233f39;color:white;box-shadow:0 1px 3px #0f302922}
+.seg em{font-style:normal;font-size:12px;opacity:.88;padding-left:4px}
+.tag{font-size:13px;gap:3px;padding:5px 10px;border-radius:20px;background:white}
+.tag:before{content:"+";font-size:15px;line-height:1}
+.tag[aria-pressed=true]{border-color:#e58d70;color:#8f321a;background:var(--soft)}
+.tag[aria-pressed=true]:before{content:"✓"}
+#tags{margin:10px 0}
+#excludeMenu{margin:11px 0 0}
+summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}
+#exclude{padding:8px 0 4px}
+#exclude button[aria-pressed=true]:before{content:"−"}
+.examples{margin-top:12px;gap:5px}
+.examples button{border:0;padding:6px 8px;color:var(--teal);font-size:12px;background:#eff7f3}
+#hint{margin-top:6px;min-height:20px}
+.results{margin-top:16px;border-top:1px solid var(--edge);padding-top:14px}
+#list{margin-top:10px;display:grid;gap:7px}
+.clip{width:100%;text-align:left;gap:11px;border:1px solid transparent;padding:8px;border-radius:12px}
+.clip[aria-pressed=true]{border-color:#db8567;background:#fff6f0}
+.thumb{position:relative;flex:none;width:85px;height:57px;overflow:hidden;border-radius:7px}
+.thumb svg,.scene svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.thumb time{position:absolute;bottom:3px;right:3px;border-radius:4px;padding:0 4px;background:#112626d6;color:white;font-size:11px}
+time,.clock,.bar,.ticks,.stamp{font-variant-numeric:tabular-nums;font-family:Consolas,monospace}
+.copy{display:grid;gap:2px;line-height:1.45}
+.copy small{font-size:12px;font-weight:400}
+.copy time{color:var(--accent);font-size:12px}
+.empty{text-align:center;background:#f7f8f5;border-radius:10px;padding:18px 9px}
+.empty p{margin:5px 0 10px}
+#detail{overflow:hidden;scroll-margin-top:12px}
+.scene{width:100%;aspect-ratio:3.04;min-height:215px;position:relative;background:#f2cf94}
+.overlay{position:absolute;inset:0;padding:19px 23px;display:flex;justify-content:space-between;flex-direction:column;color:white;background:linear-gradient(0deg,#081f23ed,transparent 42%);pointer-events:none}
+.overlay .chip{font-size:12px;background:#122f31dc;border-radius:7px;padding:5px 9px}
+.overlay h2{font-size:24px;letter-spacing:.02em;text-shadow:0 1px 3px #092e30}
+#now{justify-content:end}
+#now span{border-radius:7px;background:#143433df;border:1px solid #ffffff42;padding:3px 9px;font-size:13px}
+.timeline{--col:170px;--gap:14px;padding:18px 24px 16px}
+.count{background:#eff1ed;border-radius:6px;color:#485651;padding:3px 8px;font-size:12px}
+#outside{color:var(--accent);font-weight:600;margin-bottom:9px}
+.axis,.track{display:grid;grid-template-columns:var(--col) minmax(0,1fr);gap:var(--gap);align-items:center}
+.axis{margin-top:7px}
+.clock{font-size:18px;display:flex;align-items:baseline;color:var(--accent);font-weight:700}
+.clock small{font-weight:400;font-size:13px;margin-left:6px}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+#seek{display:block;cursor:pointer;margin:0 0 0 -7px;width:calc(100% + 14px);height:22px;background:none;appearance:none;accent-color:var(--line)}
+#seek::-webkit-slider-runnable-track{height:4px;background:#dce4de;border-radius:4px}
+#seek::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--line);margin-top:-5px}
+#seek::-moz-range-track{height:4px;background:#dce4de}
+#seek::-moz-range-thumb{width:14px;height:14px;background:var(--line)}
+#tracks{position:relative;display:grid;gap:6px}
+#cursor{position:absolute;top:-10px;bottom:0;left:calc(var(--col) + var(--gap));right:0;pointer-events:none}
+#cursor:after{content:"";position:absolute;top:0;bottom:0;width:2px;left:var(--x);background:var(--line);box-shadow:0 0 0 1px #ffffff75;transform:translateX(-1px)}
+.trackname{font-weight:650;gap:6px}
+.trackname small{font-size:12px;font-weight:400;margin-left:auto}
+.trackname .icon{color:#566d69}
+.rail{height:31px;border-radius:7px;background:#f4f5f1;position:relative}
+.bar{height:100%;position:absolute;top:0;padding:0;border:1px solid transparent;border-radius:7px;font-size:12px;white-space:nowrap;letter-spacing:.02em}
+.move{background:#ffe0c8;color:#7a3719}
+.place{background:var(--mint);color:#134e43}
+.item{background:#e3e4fe;color:#3d417a}
+.bar.on{border-color:currentColor}
+.bar span{position:relative;z-index:1;background:inherit;border-radius:4px;padding:1px 3px}
+.parents{margin-top:13px;font-size:12px;color:var(--muted)}
+.parents span{padding:1px 7px;border:1px dashed #aebcb3;border-radius:6px}
+.review{border-top:1px solid var(--edge);padding:16px 24px 18px}
+.proposal{background:#fff6e4;border-radius:11px;padding:11px 13px;gap:9px;flex-wrap:wrap}
+.proposal strong{color:#804c0a;font-size:13px}
+.proposal small{font-size:12px}
+.proposal button,.review select,.batch button,#history button{font-size:13px;padding:6px 10px}
+.primary{background:var(--teal);color:white;border-color:var(--teal)}
+.batch{margin-top:12px;flex-wrap:wrap;gap:8px}
+#history{margin-top:8px}
+.record{padding:8px 0;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+#feedback{color:var(--teal);margin-top:9px;font-size:13px}
+#feedback:empty{display:none}
+footer{padding:18px 0 26px;text-align:center}
+@media(max-width:1050px){
+ main{grid-template-columns:305px minmax(0,1fr);gap:14px}
+ aside{padding:16px 14px}
+ .timeline{--col:150px;--gap:10px;padding:16px}
+ .review{padding:14px 16px}
+
+}
+@media(max-width:880px){
+ .wrap{width:min(690px,94%)}
+ main{grid-template-columns:1fr}
+ .intro{padding:18px 0}
+ #detail{grid-row:1}
+ .brand span{display:none}
+ #jump{display:flex}
+}
+@media(min-width:881px){#jump{display:none}}
+@media(max-width:560px){
+ header>.wrap{min-height:54px}
+ .brand{font-size:19px;gap:3px}
+ .brand svg{width:28px}
+ header .note{font-size:11px;line-height:1.4}
+ header .dot{display:none}
+ #reset{padding:6px 7px;font-size:12px;margin:0;gap:4px}
+ #jump{padding:6px 8px;font-size:12px;white-space:nowrap}
+ .intro p{font-size:13px}
+ .scene{min-height:190px}
+ .overlay{padding:12px}
+ .overlay h2{font-size:18px;white-space:nowrap}
+ #now{gap:3px}
+ #now span{font-size:12px;padding:2px 5px}
+ .timeline{--col:94px;--gap:7px;padding:13px 12px}
+ .timeline h2{font-size:16px}
+ .timeline .note,.count{font-size:11px}
+ .trackname{display:grid;grid-template-columns:17px 1fr;gap:0 5px;line-height:1.25}
+ .trackname small{grid-column:2;margin:1px 0 0;font-size:12px}
+ .rail{height:36px}
+ .tag,.seg button,summary,.examples button{min-height:36px}
+ .examples{flex-wrap:wrap}
+ .bar{font-size:11px;letter-spacing:0}
+ .ticks{font-size:11px}
+ .clock{display:block;font-size:16px}
+ .clock small{display:block;margin:0;font-size:11px}
+ .review{padding:12px}
+ .batch .note{font-size:12px}
+ .parents{gap:4px}
+}
+@media(max-width:380px){
+ .timeline{--col:76px}
+ .trackname{display:block}
+ .trackname .icon{display:none}
+ .trackname small{display:block}
+ .bar{font-size:10px}
+ .intro h1{font-size:20px}
+ .overlay .between:last-child{align-items:flex-start;flex-direction:column;gap:4px}
+ .overlay{background:linear-gradient(0deg,#081f23ed,transparent 52%)}
+ .overlay .stamp{display:none}
+ .intro p{font-size:12px}
+ .proposal .link{padding:5px 1px;font-size:12px}
+}
+@media(min-width:881px) and (max-height:800px){
+ header>.wrap{min-height:53px}
+ .intro{padding:14px 0}
+ .intro h1{font-size:29px}
+ .intro p{font-size:14px}
+
+ .timeline{padding-top:12px;padding-bottom:12px}
+ .review{padding-top:12px}
+}
+@media(max-width:560px){
+ .bar span{padding:1px}
+ .overlay .stamp{padding:3px 5px;font-size:11px}
+ .overlay .chip:not(.stamp){padding:3px 5px}
+ .intro p{font-size:12px}
+}
+@media(min-width:881px){
+ .trackname small{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap between">
+  <div class="brand">
+   <svg width="35" height="38" viewBox="0 0 40 40" aria-hidden="true">
+    <path fill="#326854" d="M20 10Q20 1 34 2Q30 12 20 10"/>
+    <path fill="#fa815a" d="M20 11C7 2-6 22 20 37C48 23 33 3 20 11"/>
+    <path fill="#bd472d" d="M20 11Q35 10 20 37C48 23 33 7 20 11Z"/>
+    <path d="M10 20Q10 15 15 15" stroke="#ffe3d1" stroke-width="3" fill="none" stroke-linecap="round"/>
+   </svg>Peach<span>视频标签实验室</span>
+  </div>
+  <div class="row"><span class="note"><i class="dot"></i>离线模拟数据 · 非官方原型</span>
+   <button id="reset" class="btn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 6M4 4v7h7"/></svg>重置</button>
+  </div>
+ </div>
+</header>
+<div class="wrap">
+ <div class="intro">
+  <div class="between"><h1>一个视频，<em>不止一个标签</em></h1><button id="jump">组合检索 ↓</button></div>
+  <p>从街道骑进公园，点时间条看看眼镜在哪几秒出现。</p>
+ </div>
+ <main>
+  <aside class="panel" id="search" aria-label="组合检索">
+   <div class="between"><h2 tabindex="-1" id="searchTitle">组合检索</h2><button id="clear" class="link">清空条件</button></div>
+   <div class="seg group" aria-label="匹配方式" role="group">
+    <button id="all">全部符合</button><button id="any">任意符合</button>
+   </div>
+   <div id="tags" class="pills" aria-label="选择包含标签" role="group"></div>
+   <details id="excludeMenu"><summary id="exLabel">排除整片</summary>
+    <small>命中任一排除标签就移除整片。</small>
+    <div id="exclude" class="pills" role="group" aria-label="选择排除标签"></div>
+   </details>
+   <div class="row examples"><small>试试</small><button id="cities">街道 ＋ 公园</button><button id="glasses">公园 ＋ 眼镜</button></div>
+   <div class="seg group" aria-label="时间范围" role="group"><button id="asset"></button><button id="segment"></button></div>
+   <p id="hint" class="note"></p>
+   <div class="results">
+    <div class="between"><h3 id="hits" aria-live="polite"></h3><small>仅查生效标签</small></div>
+    <div id="list"></div>
+   </div>
+  </aside>
+  <article class="panel" id="detail" aria-label="片段详情">
+   <div class="scene" id="frame" tabindex="-1"></div>
+   <section class="timeline" aria-label="证据时间轴">
+    <p id="outside" hidden>保留上次预览 · 当前短片不在结果中</p>
+    <div class="between pills">
+     <div class="row"><h2>片段证据</h2><span id="count" class="count"></span></div>
+     <span class="note">点时间条跳到起点</span>
+    </div>
+    <div class="axis">
+     <div class="clock"><output id="current" for="seek"></output><small id="duration"></small></div>
+     <div><div class="ticks" id="ticks" aria-hidden="true"></div><input type="range" id="seek" min="0" step="1" aria-label="定位到指定秒"></div>
+    </div>
+    <div id="tracks"></div>
+    <div class="parents pills" id="parents"></div>
+   </section>
+   <section class="review" aria-label="核对与批次">
+    <div id="suggest"></div>
+    <details id="history"><summary id="logTitle"></summary><div id="log"></div></details>
+    <div class="between batch">
+     <span class="note" id="batchLabel"></span>
+     <div class="row"><button id="rerun">模拟重跑</button><button id="undo">撤回本批 AI</button></div>
+    </div>
+    <p id="feedback" role="status"></p>
+   </section>
+  </article>
+ </main>
+ <footer>仅使用虚构短片与手绘分镜 · 无上传、无推理 · 刷新或重置即可恢复初始状态</footer>
+</div>
+<script id="evidence-v1" type="application/jsonl">
+{"schema_version":1,"asset_id":"ride-01","tag_id":"cycling","label":"骑行","facet":"activity","start_ms":0,"end_ms":60000,"source":"manual","status":"accepted","batch_id":"M01"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"street","label":"街道","facet":"scene","start_ms":0,"end_ms":26000,"source":"ai","status":"accepted","batch_id":"B01"}
+{"schema_version":1,"asset_id":"walk-02","tag_id":"walking","label":"步行","facet":"activity","start_ms":null,"end_ms":null,"source":"manual","status":"accepted","batch_id":"M01"}
+{"schema_version":1,"asset_id":"walk-02","tag_id":"park","label":"公园","facet":"scene","start_ms":null,"end_ms":null,"source":"rule","status":"accepted","batch_id":"R01"}
+{"schema_version":1,"asset_id":"walk-03","tag_id":"walking","label":"步行","facet":"activity","start_ms":null,"end_ms":null,"source":"rule","status":"accepted","batch_id":"R01"}
+{"schema_version":1,"asset_id":"walk-03","tag_id":"street","label":"街道","facet":"scene","start_ms":null,"end_ms":null,"source":"manual","status":"accepted","batch_id":"M01"}
+{"schema_version":1,"asset_id":"walk-03","tag_id":"glasses","label":"眼镜","facet":"object","start_ms":4000,"end_ms":16000,"source":"ai","status":"accepted","batch_id":"B01"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"park","label":"公园","facet":"scene","start_ms":30000,"end_ms":60000,"source":"ai","status":"accepted","batch_id":"B02"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"glasses","label":"眼镜","facet":"object","start_ms":12000,"end_ms":42000,"source":"ai","status":"accepted","batch_id":"B02"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"cap","label":"鸭舌帽","facet":"object","start_ms":12000,"end_ms":24000,"source":"ai","status":"suggested","batch_id":"B02"}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clips = [
+  {id:"ride-01", name:"穿城骑行", duration:60000, start:18000},
+  {id:"walk-02", name:"林间散步", duration:40000, start:8000},
+  {id:"walk-03", name:"街角漫步", duration:20000, start:6000}
+];
+const facets = {
+  activity:["运动","move","M3 17h4l3-10 4 13 3-9 2 6h3"],
+  scene:["场景","place","M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0"],
+  object:["物品","item","M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5M12 12v10"]
+};
+const BATCH = "B02";
+const seed = $("evidence-v1").textContent.trim().split(/\r?\n/).map(line=>JSON.parse(line));
+const proposals = seed.filter(r=>r.source==="ai" && r.batch_id===BATCH);
+const key = r => [r.asset_id,r.tag_id,r.start_ms,r.end_ms].join("/");
+const accepted = clip => rows.filter(r => r.asset_id===clip.id && r.status==="accepted");
+const distinct = xs => [...new Set(xs)];
+const range = (r,clip) => [r.start_ms ?? 0, r.end_ms ?? clip.duration];
+const pad = n => String(n).padStart(2,"0");
+const clock = ms => pad(Math.floor(ms/60000))+":"+pad(Math.floor(ms/1000)%60);
+const interval = ([a,b]) => clock(a)+"–"+clock(b);
+const catalog = Object.fromEntries(seed.map(r=>[r.tag_id,r.label]));
+catalog.helmet="头盔";
+const label = id => catalog[id];
+const source = r => ({manual:"人工确认",rule:"规则生效",ai:"AI 自动"})[r.source];
+let rows, clip, position, include, exclude, all, together;
+
+// Static artwork is tied to the fictional shot list, independent of user edits.
+function scenery(c,ms) {
+  const ride=c.id==="ride-01";
+  const park=c.id==="walk-02" || (ride && ms>=30000);
+  const bridge=ride && ms>=26000 && ms<30000;
+  const glasses=ride ? ms>=12000 && ms<42000 : c.id==="walk-03" && ms>=4000 && ms<16000;
+  const sky=park?"#a9dedd":bridge?"#a8cddb":"#ffc187";
+  const distant=Array.from({length:19},(_,i)=>{
+    const h=35+i*31%91;
+    return '<rect x="'+i*47+'" y="'+(205-h)+'" width="49" height="'+h+'"/>';
+  }).join("");
+  function house(x,y,w,body,shade) {
+    let windows="";
+    for(let j=12;j<187-y;j+=29)for(let i=10;i<w-13;i+=22)
+      windows+='<path d="M'+i+' '+j+'v16h12v-16Z"/>';
+    return '<g transform="translate('+x+' '+y+')"><rect width="'+w+'" height="'+(208-y)+'" fill="'+body+'"/><g fill="'+shade+'">'+windows+'</g><path fill="'+shade+'" d="M'+w+' 0l26 15v'+(193-y)+'h-26Z"/><path d="M-4 0h'+(w+7)+'" stroke="#ffdeac" stroke-width="5"/></g>';
+  }
+  function tree(x,y,s,color) {
+    return '<g transform="translate('+x+' '+y+') scale('+s+')"><path fill="'+color+'" d="M-9-45C-64-38-62-99-41-103C-42-162 35-169 37-110C80-94 44-34 3-45Z"/><path d="M0 0v-111m0 61-27-33M0-67l24-31" fill="none" stroke="#264b46" stroke-width="5"/></g>';
+  }
+  const background=park?
+    '<path d="M0 154Q150 42 326 148T650 113T900 130V241H0" fill="#84b995"/>'+
+    [0,70,136,217,265,587,647,755,835].map((x,i)=>tree(x,218,1.5-(i%5)*.19,["#285e55","#559767","#7dbb72"][i%3])).join("")+
+    '<path d="M0 193Q200 248 491 195T840 180V300H0Z" fill="#adc974"/><path d="M89 300Q269 208 583 193Q365 225 781 300" fill="#fbdb9b"/>'
+    :bridge?
+    '<path fill="#76b4b6" d="M0 183h840v100H0Z"/><path d="M0 211h840M0 156h840M0 166h840" stroke="#375762" stroke-width="6"/><path d="M0 188h840" stroke="#375762" stroke-width="45" stroke-dasharray="7 27"/>':
+    house(-23,15,127,"#bb6856","#794e49")+house(139,82,90,"#f29c68","#a45f50")+
+    house(242,130,64,"#d38455","#894e43")+house(583,114,61,"#af715b","#5f5454")+
+    house(672,62,85,"#e58557","#774f48")+house(777,20,77,"#954942","#674446")+
+    '<path d="M0 195h840v105H0Z" fill="#8c8376"/><path d="M0 201h335L0 246M840 201H508l332 44" fill="#f1c195"/><path d="M0 272 340 211M840 272 520 211" stroke="#ffdb98" stroke-width="8" stroke-dasharray="58 24"/>'+
+    tree(70,217,1.04,"#32635a")+tree(244,205,.64,"#427565")+tree(701,213,.86,"#356054")+
+    '<path d="M163 210V52h45M624 210V97h-28" stroke="#304644" stroke-width="5" fill="none"/><path d="M184 55h28M591 99h20" stroke="#ffefae" stroke-width="6"/>';
+  const wheels=[322,526].map(x=>'<g transform="translate('+x+' 247)"><circle r="58" stroke="#142d35" stroke-width="10"/><circle r="52" stroke="#f7e6bf" stroke-width="2"/><path d="M-51 0H51M0-51V51M-36-36L36 36M-36 36L36-36" stroke="#f6e5c6" stroke-width="1.5"/></g>').join("");
+  const cyclist='<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+wheels+
+    '<path d="M373 153l-51 94h94l-43-94 119 9-76 85m110 0-43-115h26q22 0 3 20" stroke="#1d3f42" stroke-width="10"/>'+
+    '<path d="M373 153l-51 94h94l-43-94 119 9-76 85" stroke="#f9db82" stroke-width="6"/>'+
+    '<path d="M353 150h43M420 242l38-30" stroke="#172e38" stroke-width="11"/>'+
+    '<path d="M390 143l65 25-11 40" stroke="#273f4a" stroke-width="27"/>'+
+    '<path d="M367 125q-7 26 40 47" stroke="#1b3040" stroke-width="34"/>'+
+    '<path d="M404 172l-33 73" stroke="#c66847" stroke-width="19"/>'+
+    '<path d="M379 228l-11 26 28 5" stroke="#fff0c4" stroke-width="15"/>'+
+    '<path d="M437 84l27 42 41 6" stroke="#a04a36" stroke-width="15"/>'+
+    '<path d="M446 83l16-16" stroke="#cf734b" stroke-width="22"/>'+
+    '<path d="M345 121Q392 54 444 66Q471 80 449 112L394 145Z" fill="#f44f24"/>'+
+    '<path d="M361 106Q400 68 443 66L413 86Z" fill="#ff9a43"/>'+
+    '<path d="M362 91q16-27 52-36l15 22-48 30Z" fill="#1b4c4e"/>'+
+    '<path d="M434 102l21 32 50 2" stroke="#f79c69" stroke-width="17"/>'+
+    '<path d="M425 79q16-6 20 7l9 20-29 10-11-18Z" fill="#ff732b"/>'+
+    '<path d="M505 136l8 6" stroke="#172f36" stroke-width="15"/></g>';
+  const walker='<path d="M399 174l-28 93m41-93 47 97" stroke="#254a50" stroke-width="34" stroke-linecap="round"/><path d="M377 101q34-27 57 0l7 84-70 4Z" fill="#ffbc42"/><path d="M405 110l-22 47-35 14" stroke="#f59660" fill="none" stroke-width="16" stroke-linecap="round"/><path d="M408 112l-16 32" stroke="#e5712a" stroke-width="29"/>';
+  const head='<g transform="translate('+(ride?"469 61":"409 72")+')">'+
+    '<path d="M-19-15Q21-30 22 3l7 9-7 2-4 15Q-8 31-19-15" fill="#fba573"/><path d="M-23 9Q-35-25-2-28Q24-30 25-6L4-5-1 11-10 9-13 21Z" fill="#2a3540"/>'+
+    (ride?'<path d="M-34-3Q-26-42 12-30Q26-26 31-12Z" fill="#fff3c7" stroke="#253e43" stroke-width="3"/><path d="M-19-13l12-11m1 9 12-9M-4-6l12 32" stroke="#23343a" stroke-width="4"/>':'')+
+    (glasses?'<path d="M-2 0l31-3-4 13-12 1-6-7-9-1" fill="#082b3d"/><path d="M19-1l-4 8" stroke="#94e2ec" stroke-width="3"/>':'<circle cx="17" cy="4" r="2" fill="#2d3938"/>')+'</g>';
+  return '<svg viewBox="0 0 840 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+    '<path fill="'+sky+'" d="M0 0h840v300H0Z"/><circle cx="565" cy="80" r="54" fill="#fff0bd"/>'+
+    '<path d="M225 53h105m-29-9h69m197 60h110" stroke="#fff1cf" stroke-width="7" stroke-linecap="round"/>'+
+    '<g fill="'+(park?"#85bbaf":"#e79b70")+'">'+distant+'</g>'+background+(ride?cyclist:walker)+head+'</svg>';
+}
+
+// Split at every evidence boundary. Each [a,b) has a constant set of active tags.
+function matches(c, sameTime) {
+  const tags=accepted(c);
+  if(tags.some(r=>exclude.has(r.tag_id))) return [];
+  const passes=set=>!include.size || [...include][all?"every":"some"](id=>set.has(id));
+  if(!sameTime) return passes(new Set(tags.map(r=>r.tag_id))) ? [[0,c.duration]] : [];
+  const boundaries=distinct([0,c.duration,...tags.flatMap(r=>range(r,c))]).sort((a,b)=>a-b);
+  const spans=[];
+  for(let i=1;i<boundaries.length;i++) {
+    const a=boundaries[i-1], b=boundaries[i];
+    const active=tags.filter(r=>{
+      const [start,end]=range(r,c);
+      return start<=a && a<end;
+    });
+    if(!passes(new Set(active.map(r=>r.tag_id)))) continue;
+    const last=spans.at(-1);
+    if(last && last[1]===a) last[1]=b;
+    else spans.push([a,b]);
+  }
+  return spans;
+}
+function results(mode) {
+  return clips.map(c=>({c, spans:matches(c,mode)})).filter(item=>item.spans.length);
+}
+const press = (id,active) => $(id).setAttribute("aria-pressed",String(active));
+function renderSearch() {
+  const assets=results(false), segments=results(true);
+  const hits=together ? segments : assets;
+  const options=["cycling","street","park","glasses","walking","helmet","cap"].filter(id=>include.has(id)||exclude.has(id)||rows.some(r=>r.tag_id===id && r.status==="accepted"));
+  for(const [id,selection] of [["tags",include],["exclude",exclude]]) {
+    $(id).innerHTML=options.map(tag=>`<button class="tag" id="${id}-${tag}" data-tag="${tag}" aria-pressed="${selection.has(tag)}">${label(tag)}</button>`).join("");
+  }
+  $("exLabel").textContent=exclude.size ? "排除整片 · "+[...exclude].map(label).join("、") : "排除整片 · 未选择";
+  $("asset").innerHTML="同片 <em>"+assets.length+" 部</em>";
+  $("segment").innerHTML="同段 <em>"+segments.length+" 部</em>";
+  press("asset",!together); press("segment",together); press("all",all); press("any",!all);
+  $("hint").textContent=include.size<2 ? "选两个标签，对比同片与同段。" :
+    !all ? "任一标签即可命中。同段显示命中区间。" :
+    together ? "所有所选标签须在同一时段出现。" : "同一部短片内出现即可，时间可以错开。";
+  $("hits").textContent="匹配 "+hits.length+" / "+clips.length+" 部";
+  $("outside").hidden=hits.some(item=>item.c===clip);
+  $("list").innerHTML=hits.map(({c,spans})=>{
+    const tags=distinct(accepted(c).map(r=>r.label));
+    const times=together && include.size ? "<time>"+spans.map(interval).join("、")+"</time>" : "";
+    return `<button class="clip" id="${c.id}" data-clip="${c.id}" aria-pressed="${c===clip}">
+      <span class="thumb">${scenery(c,c.start)}<time>${clock(c.duration)}</time></span>
+      <span class="copy"><strong>${c.name}</strong><small>${tags.join(" · ")}</small>${times}</span></button>`;
+  }).join("") || `<div class="empty"><strong>没有匹配的短片</strong>
+    <p class="note">${together&&assets.length?"同片有记录，但标签没有重叠。":"试着减少标签或取消排除。"}</p>
+    <button id="recover">${together&&assets.length?"改查同片":"清空筛选"}</button></div>`;
+}
+function renderPosition() {
+  const tags=accepted(clip).filter(r=>{
+    const [a,b]=range(r,clip);
+    const on=a<=position && position<b;
+    $("bar-"+r.tag_id).classList.toggle("on",on);
+    return on;
+  });
+  const location=clip.id==="walk-02" || (clip.id==="ride-01" && position>=30000) ? "公园" :
+    clip.id==="ride-01" && position>=26000 ? "过桥" : "街道";
+  $("frame").innerHTML=scenery(clip,position)+`<div class="overlay">
+    <div class="between"><span class="chip">分镜示意 · ${location}</span><span class="chip stamp">${clock(position)} / ${clock(clip.duration)}</span></div>
+    <div class="between"><h2>${clip.name}</h2><div class="pills" id="now" aria-label="此刻生效">${distinct(tags.map(r=>r.label)).map(t=>"<span>"+t+"</span>").join("")}</div></div></div>`;
+  $("current").textContent=clock(position);
+  $("seek").value=position/1000;
+  $("seek").setAttribute("aria-valuetext",clock(position)+"，"+tags.map(r=>r.label).join("、"));
+  $("cursor").style.setProperty("--x",position/clip.duration*100+"%");
+}
+function renderTimeline(){
+  const tags=accepted(clip);
+  $("count").textContent=distinct(tags.map(r=>r.tag_id)).length+" 个直接标签";
+  $("duration").textContent="/ "+clock(clip.duration);
+  $("seek").max=clip.duration/1000;
+  $("ticks").innerHTML=Array.from({length:5},(_,i)=>"<span>"+clock(clip.duration*i/4)+"</span>").join("");
+  $("tracks").innerHTML=tags.map(r=>{
+    const [a,b]=range(r,clip), [facet,style,path]=facets[r.facet];
+    const description=facet+" · "+r.label+" · "+source(r)+" "+r.batch_id+" · "+interval([a,b]);
+    const text=r.start_ms===null?"全片":a/1000+"–"+b/1000+"s";
+    return `<div class="track"><div class="trackname" title="${description}">
+      <svg class="icon" aria-label="${facet}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${path}"/></svg>${r.label}<small>${source(r)}</small></div>
+      <div class="rail"><button class="bar ${style}" id="bar-${r.tag_id}" data-seek="${a}" title="${description}" aria-label="跳到${description}"
+       style="left:${a/clip.duration*100}%;width:${(b-a)/clip.duration*100}%"><span>${text}</span></button></div></div>`;
+  }).join("")+'<div id="cursor"></div>';
+  $("parents").innerHTML="汇总父词 "+distinct(tags.map(r=>facets[r.facet][0])).map(t=>"<span>"+t+"</span>").join("")+" · 不计入直接标签";
+  renderPosition();
+}
+function renderReview(){
+  const local=rows.filter(r=>r.asset_id===clip.id);
+  const pending=local.find(r=>r.status==="suggested");
+  const rejected=local.filter(r=>r.status==="rejected");
+  const batch=rows.filter(r=>r.source==="ai" && r.batch_id===BATCH);
+  $("suggest").innerHTML=pending?`<div class="between proposal">
+    <div><strong>模型建议 · ${pending.label}</strong> <small>未生效</small>
+     <button class="link" data-seek="${pending.start_ms}" aria-label="查看模型建议片段">${interval(range(pending,clip))} ↗</button></div>
+    <div class="pills"><button id="correct" class="primary">改为头盔</button><button id="accept">确认</button><button id="reject">拒绝</button></div></div>`:"";
+  $("logTitle").textContent="标签来源与纠错 · "+rejected.length+" 条已拒绝";
+  $("log").innerHTML=local.map(r=>{
+    const desc=r.status==="rejected"?"人工拒绝":r.status==="suggested"?"模型建议":source(r);
+    const action=r.source==="ai" && r.status==="accepted" ?
+      `<div class="row"><button data-confirm="${r.tag_id}" id="keep-${r.tag_id}" aria-label="人工确认${r.label}">人工确认</button><button data-reject="${r.tag_id}" id="no-${r.tag_id}" aria-label="拒绝${r.label}">拒绝</button></div>`:"";
+    return `<div class="record between"><div><b>${r.label}</b> <small>${desc} · ${r.batch_id} · ${r.start_ms===null?"全片":interval(range(r,clip))}</small></div>${action}</div>`;
+  }).join("");
+  $("batchLabel").textContent="穿城骑行 · AI "+BATCH+" · "+(batch.length?batch.length+" 条记录":"无待撤回记录");
+  $("undo").disabled=!batch.length;
+}
+function paint(focus){
+  renderSearch(); renderTimeline(); renderReview();
+  if(focus && $(focus)) $(focus).focus({preventScroll:true});
+}
+function filter(focus){
+  const hits=results(together);
+  if(hits.length) {
+    const hit=hits.find(item=>item.c===clip) || hits[0];
+    if(clip!==hit.c) $("history").open=false;
+    clip=hit.c;
+    position=together && include.size ? hit.spans[0][0] : clip.start;
+  }
+  $("feedback").textContent="";
+  paint(focus);
+}
+function clearFilters(){
+  include=new Set(); exclude=new Set(); all=true; together=false;
+  $("excludeMenu").open=false;
+}
+function reset(){
+  rows=seed.slice(); clip=clips[0]; position=clip.start;
+  clearFilters(); $("history").open=false; $("feedback").textContent="";
+  paint();
+}
+function decide(tag,decision){
+  const ai=rows.find(r=>r.asset_id===clip.id && r.tag_id===tag && r.source==="ai");
+  if(!ai) return;
+  // A human decision supersedes the same evidence and survives every B02 operation.
+  rows=rows.filter(r=>r!==ai);
+  const record={...ai,source:"manual",batch_id:"M02",status:decision==="accept"?"accepted":"rejected"};
+  rows.push(record);
+  if(decision==="correct"){
+    rows.push({...record,tag_id:"helmet",label:label("helmet"),status:"accepted"});
+    position=ai.start_ms;
+  }
+  const note=decision==="correct"?"已拒绝鸭舌帽，原时段改为人工确认的头盔。" :
+    decision==="accept"?"已人工确认"+ai.label+"，撤回 AI 时会保留。":"已拒绝"+ai.label+"，重跑会跳过这条证据。";
+  paint("logTitle");
+  $("feedback").textContent=note;
+}
+function runBatch(replay){
+  const before=rows.length;
+  rows=rows.filter(r=>r.source!=="ai" || r.batch_id!==BATCH);
+  const removed=before-rows.length;
+  const protectedKeys=new Set(rows.map(key));
+  const fresh=proposals.filter(r=>!protectedKeys.has(key(r)));
+  if(replay) rows.push(...fresh);
+  paint("rerun");
+  $("feedback").textContent=replay ?
+    "已重跑 B02，写入 "+fresh.length+" 条，跳过 "+(proposals.length-fresh.length)+" 条人工决定。" :
+    "已撤回 B02 的 "+removed+" 条 AI 记录。人工决定、规则和 B01 均保留。";
+}
+function visit(id){
+  $(id).focus({preventScroll:true});
+  $(id).scrollIntoView({block:"start"});
+}
+$("seek").addEventListener("input",event=>{
+  // The final tick marks the exclusive endpoint. Show the last whole second there.
+  position=Math.min(Number(event.target.value)*1000,clip.duration-1000);
+  renderPosition();
+});
+document.addEventListener("click",event=>{
+  const button=event.target.closest("button");
+  if(!button) return;
+  const {id,dataset:d}=button;
+  if(d.seek!==undefined){
+    position=Number(d.seek); renderPosition();
+    if($("frame").getBoundingClientRect().top<0) visit("frame");
+    return;
+  }
+  if(d.tag){
+    const add=button.parentElement.id==="tags";
+    const set=add?include:exclude;
+    (add?exclude:include).delete(d.tag);
+    if(set.has(d.tag)) set.delete(d.tag); else set.add(d.tag);
+    filter(id);
+    return;
+  }
+  if(d.clip){
+    clip=clips.find(c=>c.id===d.clip); $("history").open=false; filter(id);
+    if(matchMedia("(max-width:880px)").matches || $("frame").getBoundingClientRect().top<0) visit("frame"); return;
+  }
+  if(d.confirm || d.reject) return decide(d.confirm||d.reject,d.confirm?"accept":"reject");
+  switch(id){
+    case "jump": visit("searchTitle"); return;
+    case "reset": reset(); $("feedback").textContent="已恢复三段短片的初始标签。"; return;
+    case "clear": clearFilters(); break;
+    case "recover":
+      if(together && results(false).length) together=false;
+      else clearFilters();
+      filter("asset"); return;
+    case "any": case "all": all=id==="all"; break;
+    case "asset": case "segment": together=id==="segment"; break;
+    case "cities": case "glasses":
+      clearFilters(); include=new Set(["park",id==="cities"?"street":"glasses"]); break;
+    case "undo": case "rerun": runBatch(id==="rerun"); return;
+    case "correct": case "reject": case "accept": decide("cap",id); return;
+    default:return;
+  }
+  filter(id);
+});
+reset();
+</script>
+</body>
+</html>

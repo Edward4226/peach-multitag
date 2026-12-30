@@ -1,0 +1,4 @@
+{"schema_version":1,"asset_id":"ride-01","tag_id":"bike","label":"骑车","facet":"action","start_ms":0,"end_ms":20000,"source":"manual","status":"accepted","batch_id":"hand-01"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"cycling","label":"骑行","facet":"action","start_ms":10000,"end_ms":25000,"source":"manual","status":"accepted","batch_id":"hand-01"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"cycling","label":"bike","facet":"action","start_ms":30000,"end_ms":60000,"source":"manual","status":"accepted","batch_id":"hand-01"}
+{"schema_version":1,"asset_id":"ride-01","tag_id":"street","label":"街道","facet":"place","start_ms":null,"end_ms":null,"source":"manual","status":"accepted","batch_id":"hand-01"}

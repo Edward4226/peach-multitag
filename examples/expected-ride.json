@@ -1,0 +1,69 @@
+{
+  "effective_version": 1,
+  "direct": [
+    {
+      "asset_id": "ride-01",
+      "tag_id": "cycling",
+      "label": "骑行",
+      "facet": "action",
+      "whole_sources": [],
+      "segments": [
+        {
+          "start_ms": 0,
+          "end_ms": 60000,
+          "sources": [
+            "rule"
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "ride-01",
+      "tag_id": "glasses",
+      "label": "眼镜",
+      "facet": "item",
+      "whole_sources": [],
+      "segments": [
+        {
+          "start_ms": 12000,
+          "end_ms": 42000,
+          "sources": [
+            "ai"
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "ride-01",
+      "tag_id": "park",
+      "label": "公园",
+      "facet": "place",
+      "whole_sources": [],
+      "segments": [
+        {
+          "start_ms": 30000,
+          "end_ms": 60000,
+          "sources": [
+            "ai"
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "ride-01",
+      "tag_id": "street",
+      "label": "街道",
+      "facet": "place",
+      "whole_sources": [],
+      "segments": [
+        {
+          "start_ms": 0,
+          "end_ms": 26000,
+          "sources": [
+            "ai"
+          ]
+        }
+      ]
+    }
+  ]
+}

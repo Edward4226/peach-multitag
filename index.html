@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Peach 多标签与片段定位 · 本地试用指南</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6f1;color:#203936;font:16px/1.72 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+main{max-width:1020px;padding:26px clamp(18px,4vw,48px);margin:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header{border-bottom:1px solid #cdd8ce;padding-bottom:16px;font-size:14px}
+header b{font-size:19px;letter-spacing:.02em}
+header span,small,footer{font-size:14px;color:#49615c}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(30px,4.6vw,50px);letter-spacing:-.045em;line-height:1.24;margin:12px 0 16px}
+h2{font-size:22px;line-height:1.5;margin-bottom:10px}
+p+p{margin-top:10px}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:center;margin:38px 0}
+em{color:#ac421e;font-style:normal}
+a{color:#105f54;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #b44926;outline-offset:4px}
+.go{display:inline-block;background:#125c51;color:#fff;border-radius:9px;font-weight:650;padding:11px 18px;margin:20px 0 7px;text-decoration:none}
+.go:hover{background:#0a433b}
+figure{background:white;border:1px solid #d6ded6;border-radius:17px;padding:20px;box-shadow:0 9px 18px #2e49370a}
+figcaption{display:flex;justify-content:space-between;gap:10px;margin-bottom:16px;font-weight:650}
+.track{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:8px;margin:10px 0;font-size:14px}
+.track i{display:block;border-radius:5px;background:#eef2ee;overflow:hidden}
+.track b{display:block;padding:2px 0;border-radius:5px;color:white;background:#166558;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.track .street{width:43.333333%;background:#a84422}
+.track .park{width:50%;margin-left:50%;background:#a84422}
+.track .glasses{width:50%;margin-left:20%;background:#395978}
+.axis{margin-left:54px;display:flex;justify-content:space-between;color:#59716c;font-size:12px}
+.matches{border-top:1px solid #e0e6de;padding-top:12px;margin-top:14px;font-size:14px}
+.matches div{display:flex;justify-content:space-between;gap:8px}
+.matches strong{white-space:nowrap}
+section{border-top:1px solid #cdd8ce;padding:22px 0}
+code,pre{font:14px/1.65 Consolas,monospace}
+pre{padding:14px 17px;background:#173e39;color:#f2faf5;border-radius:9px;overflow:auto;margin:13px 0}
+code{overflow-wrap:anywhere}
+footer{border-top:1px solid #cdd8ce;padding:18px 0}
+@media(max-width:780px){.hero{grid-template-columns:1fr;gap:18px;margin:24px 0}figure{padding:15px}h1 br{display:none}}
+@media(max-width:380px){.track{grid-template-columns:36px 1fr}.axis{margin-left:44px}.track b,.matches{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><b>Peach · 多标签与片段定位</b><span>离线工具　/　非官方项目</span></header>
+<div class="hero">
+<div>
+<small>穿城骑行　·　60 秒虚构分镜</small>
+<h1>在哪几秒，<br>骑手戴着眼镜<br><em>经过公园？</em></h1>
+<p>打开演示，点「公园 ＋ 眼镜」，再选「同段」。画面应跳到第 30 秒。拖到第 42 秒，眼镜标签就会消失。</p>
+<a class="go" href="demo/index.html">打开离线演示　→</a>
+<div><small>无需安装。也可双击 <code>demo/index.html</code>。</small></div>
+</div>
+<figure>
+<figcaption>同一部短片的四条证据 <small>单位为秒</small></figcaption>
+<div class="track">骑行<i><b>0–60</b></i></div>
+<div class="track">街道<i><b class="street">0–26</b></i></div>
+<div class="track">公园<i><b class="park">30–60</b></i></div>
+<div class="track">眼镜<i><b class="glasses">12–42</b></i></div>
+<div class="axis"><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span></div>
+<div class="matches">
+<div>街道 ＋ 公园<strong>同片，无重叠</strong></div>
+<div>骑行 ＋ 街道 ＋ 眼镜<strong>12–26 秒</strong></div>
+<div>骑行 ＋ 公园 ＋ 眼镜<strong>30–42 秒</strong></div>
+</div>
+</figure>
+</div>
+<section>
+<h2>同片和同段怎么查？</h2>
+<p>保持「全部符合」，点「街道 ＋ 公园」。同片找到 1 部，因为两处都出现过。同段找到 0 部，因为两段时间没有交集。所有时间段都含起点、不含终点。点「重置」可重新体验。</p>
+<p>网页用三部虚构短片演示筛选和人工纠错，刷新即复原。试着把鸭舌帽改为头盔，再撤回本批 AI，人工决定会留下。更多操作见 <a href="demo/README.md">演示说明</a>。</p>
+</section>
+<section>
+<h2>用命令行复核同一段骑行</h2>
+<p>完整解压 ZIP，在含 <code>multitag.py</code> 的目录打开终端，使用 Python 3.10 或更高版本。第一行在内存里核对 5 次查询、拒绝、重放和撤回，末行应显示 PASS。第二行执行 22 项测试，结束时应显示 OK，测试需要目录可写。</p>
+<pre>python -I -B -S multitag.py demo
+python -I -B -S test_multitag.py</pre>
+<p>命令行工具（CLI）可用 <code>ingest</code> 将已有证据写入单独档案，用 <code>effective</code> 导出生效标签。<code>backup</code> 含私有历史，不能直接导入。详见 <a href="README.md">命令行操作步骤</a> 和 <a href="FORMAT.md">字段说明</a>。</p>
+</section>
+<section>
+<h2>两种试用方式各自演示什么？</h2>
+<p>初始骑行样例的四个标签和重叠时间一致。网页的建议词是鸭舌帽，CLI 的建议词是晴天。两边的词表、来源和批次不同，互不读写。网页允许重新模拟 B02，CLI 会保留已撤回批号的记录。同批重放不会重新生效。</p>
+<p>网页中另两部散步短片的「全片」用于覆盖整段分镜。CLI 中起止时间都为 null 的证据只支持同片查询，不能证明同段出现。请使用各自随附的样例。</p>
+</section>
+<footer>本包无官方背书，未接入 Peach 生产库。没有内置 AI 模型，不读取视频或自动识别内容。<br>© 2026 Edward4226　<a href="LICENSE">MIT 许可证</a>　<a href="NOTICE.md">来源说明</a></footer>
+</main>
+</body>
+</html>
